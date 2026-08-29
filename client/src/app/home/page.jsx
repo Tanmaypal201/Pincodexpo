@@ -15,7 +15,13 @@ export default function HomePage() {
     const trimmedPincode = pincode.trim();
 
     if (!trimmedPincode) {
-      setError('Please enter a pincode');
+      setError('Wrong input! Please enter a pincode.');
+      setAreas([]);
+      return;
+    }
+
+    if (!/^\d{6}$/.test(trimmedPincode)) {
+      setError('Wrong input! Please enter a valid 6-digit pincode.');
       setAreas([]);
       return;
     }
@@ -27,22 +33,28 @@ export default function HomePage() {
 
     try {
       const response = await fetch(`http://localhost:3000/api/pincode/${trimmedPincode}`);
+      const contentType = response.headers.get('content-type') || '';
+
+      if (!contentType.includes('application/json')) {
+        throw new Error('Wrong input! Please enter a correct pincode.');
+      }
+
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Something went wrong');
+        throw new Error(data.error || 'Wrong input! Please enter a correct pincode.');
       }
 
       const result = data.area || [];
 
       if (!result.length) {
-        setError('No Bengaluru area found for this pincode.');
+        setError('Wrong input! Please enter a correct pincode.');
         return;
       }
 
       setAreas(result);
     } catch (err) {
-      setError(err.message || 'Failed to fetch pincode details');
+      setError(err.message || 'Wrong input! Please enter a correct pincode.');
     } finally {
       setLoading(false);
     }
